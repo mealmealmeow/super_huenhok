@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>超級勸學：質變工坊、借物奇境、積累山海、恆心試煉與專一迷宮</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper-bg: #F6F1E3;
+      --paper-dark: #EAE0C8;
+      --ink-black: #1C1917;
+      --vermilion: #B91C1C;
+      --indigo-dye: #1E3A8A;
+      --gold-accent: #D97706;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #1C1917;
+      font-family: 'Noto Sans TC', sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+    .font-serif-tc { font-family: 'Noto Serif TC', serif; }
+    .paper-bg {
+      background-color: var(--paper-bg);
+      background-image:
+        radial-gradient(rgba(120, 113, 108, 0.08) 1px, transparent 0),
+        radial-gradient(rgba(180, 83, 9, 0.05) 1px, transparent 0);
+      background-size: 24px 24px;
+      background-position: 0 0, 12px 12px;
+    }
+    .game-btn {
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+      box-shadow: 0 4px 0 rgba(28, 25, 23, 0.38);
+    }
+    .game-btn:active, .game-btn.pressed {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 rgba(28, 25, 23, 0.38);
+    }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: rgba(28, 25, 23, 0.06); border-radius: 9999px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(120, 113, 108, 0.45); border-radius: 9999px; }
+    @keyframes bannerSlideIn {
+      0% { opacity: 0; transform: translate(-50%, -18px) scale(0.95); }
+      100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+    .banner-pop { animation: bannerSlideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+  </style>
+</head>
+<body class="text-stone-900">
+  <div id="appShell" class="w-full h-full flex flex-col overflow-hidden bg-stone-950">
+
+    <!-- 頂部水墨捲軸導航列 -->
+    <header class="shrink-0 bg-stone-900 text-amber-50 border-b-2 border-amber-600/50 px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2 z-30 shadow-lg">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-red-700 to-red-900 border-2 border-amber-400 flex items-center justify-center shadow shrink-0">
+          <span class="font-serif-tc font-black text-base sm:text-lg text-amber-100">勸</span>
+        </div>
+        <div class="min-w-0">
+          <h1 class="font-serif-tc font-black text-base sm:text-xl tracking-wide text-amber-100 truncate">超級勸學</h1>
+          <p id="headerSubtitle" class="text-[11px] sm:text-xs text-stone-300 truncate">DSE《勸學》全五關精裝水墨解謎・20 靈物比喻圖鑑</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btnBackMap" class="hidden game-btn bg-stone-800 hover:bg-stone-700 text-amber-100 border border-stone-600 font-bold text-xs sm:text-sm px-3 py-2 rounded-xl">
+          🗺️ 地圖
+        </button>
+        <button id="btnOpenCompendium" class="game-btn bg-gradient-to-b from-red-700 to-red-800 hover:from-red-600 hover:to-red-700 text-amber-50 border border-amber-400/70 font-black text-xs sm:text-sm px-3.5 py-2 rounded-xl flex items-center gap-1.5">
+          <span>📕</span>
+          <span>靈物圖鑑</span>
+          <span id="compendiumBadge" class="bg-amber-400 text-stone-950 text-[11px] font-black px-2 py-0.5 rounded-full">0/20</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 主畫面一：五大世界地圖總覽 -->
+    <main id="worldMapView" class="flex-1 paper-bg overflow-y-auto custom-scroll p-4 sm:p-6 lg:p-8">
+      <div class="max-w-6xl mx-auto space-y-6">
+        <div class="bg-stone-900 text-amber-50 rounded-3xl p-5 sm:p-7 border-2 border-amber-500/60 shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div class="space-y-1.5">
+            <div class="inline-flex items-center gap-2 bg-amber-500/20 border border-amber-400/50 text-amber-300 text-xs font-black px-3 py-1 rounded-full">
+              <span>🎓 香港中學文憑試 DSE 指定文言經典</span>
+              <span>•</span>
+              <span>荀子《勸學》（全五關開放）</span>
+            </div>
+            <h2 class="font-serif-tc text-2xl sm:text-3xl font-black text-amber-100">君子曰：學不可以已。</h2>
+            <p class="text-xs sm:text-sm text-stone-300 max-w-2xl leading-relaxed">
+              化身素心小書生闖蕩五大水墨秘境！從質變工坊、借物奇境、積累山海，到「駑馬十駕・金石可鏤」恆心試煉與「蚓蚓專一 vs 螃蟹浮躁」迷宮，收服全套 <strong class="text-amber-300">20 隻《勸學》比喻靈物</strong>！
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2 shrink-0">
+            <button onclick="startWorld(1)" class="game-btn bg-indigo-700 hover:bg-indigo-600 text-white font-black text-xs sm:text-sm px-3.5 py-2.5 rounded-2xl border border-indigo-300/50">▶ W1 質變</button>
+            <button onclick="startWorld(2)" class="game-btn bg-teal-700 hover:bg-teal-600 text-white font-black text-xs sm:text-sm px-3.5 py-2.5 rounded-2xl border border-teal-300/50">▶ W2 借物</button>
+            <button onclick="startWorld(3)" class="game-btn bg-amber-700 hover:bg-amber-600 text-white font-black text-xs sm:text-sm px-3.5 py-2.5 rounded-2xl border border-amber-300/50">▶ W3 積累</button>
+            <button onclick="startWorld(4)" class="game-btn bg-orange-700 hover:bg-orange-600 text-white font-black text-xs sm:text-sm px-3.5 py-2.5 rounded-2xl border border-orange-300/50">▶ W4 恆心</button>
+            <button onclick="startWorld(5)" class="game-btn bg-rose-700 hover:bg-rose-600 text-white font-black text-xs sm:text-sm px-3.5 py-2.5 rounded-2xl border border-rose-300/50">▶ W5 專一</button>
+          </div>
+        </div>
+
+        <div id="worldGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"></div>
+      </div>
+    </main>
+
+    <!-- 主畫面二：水墨橫向解謎遊戲舞台 -->
+    <section id="gameView" class="hidden flex-1 flex flex-col overflow-hidden relative">
+      <div id="inGameHud" class="hidden shrink-0 bg-stone-900/95 text-amber-50 border-b border-stone-700 px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2 z-20">
+        <div class="flex items-center gap-2 min-w-0 flex-1">
+          <span id="zoneBadge" class="shrink-0 bg-amber-500 text-stone-950 font-black text-xs px-2.5 py-1 rounded-xl">Zone 1</span>
+          <p id="objectiveBanner" class="text-xs sm:text-sm text-amber-100 font-medium truncate">探索水墨秘境並解鎖比喻靈物！</p>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0 flex-wrap">
+          <div id="abilityTray" class="flex items-center gap-1.5"></div>
+          <span id="heldItemPill" class="bg-stone-800 border border-stone-600 text-amber-200 text-xs font-bold px-2.5 py-1 rounded-xl">雙手空空</span>
+          <span class="bg-amber-950/90 border border-amber-500/50 text-amber-300 text-xs font-black px-2.5 py-1 rounded-xl">
+            🎋 <span id="slipCountText">0 / 3</span>
+          </span>
+          <button id="btnResetZone" class="game-btn bg-stone-800 hover:bg-stone-700 text-stone-200 border border-stone-600 text-xs font-bold px-2.5 py-1 rounded-xl">
+            ↺ 重置本區
+          </button>
+          <button id="btnToggleTouchPad" class="game-btn bg-stone-800 hover:bg-stone-700 text-amber-200 border border-stone-600 text-xs font-bold px-2.5 py-1 rounded-xl">
+            🎮 虛擬鍵盤
+          </button>
+        </div>
+      </div>
+
+      <div id="canvasWrapper" class="flex-1 relative overflow-hidden bg-[#F6F1E3]">
+        <canvas id="gameCanvas" class="block w-full h-full"></canvas>
+
+        <div id="unlockBanner" class="hidden absolute top-4 left-1/2 -translate-x-1/2 z-30 bg-stone-900/95 text-amber-50 border-2 border-amber-400 rounded-2xl px-5 py-3 shadow-2xl flex items-center gap-3 max-w-[92vw]">
+          <div class="w-10 h-10 rounded-xl bg-amber-500 text-stone-950 font-serif-tc font-black text-xl flex items-center justify-center shrink-0">悟</div>
+          <div class="min-w-0">
+            <div class="text-[11px] font-black text-amber-400 tracking-wider">✨ 收服比喻靈物！</div>
+            <div id="unlockBannerName" class="font-serif-tc font-black text-base sm:text-lg text-white truncate">#1 靈物</div>
+            <div id="unlockBannerQuote" class="text-xs text-stone-300 truncate">原文</div>
+          </div>
+        </div>
+
+        <div class="hidden md:flex items-center gap-3 absolute bottom-3 right-4 bg-stone-900/80 text-amber-100/90 backdrop-blur-sm px-3.5 py-1.5 rounded-full text-xs border border-stone-700 pointer-events-none">
+          <span><strong>← → / A D</strong> 移動</span>
+          <span>•</span>
+          <span><strong>Space / W</strong> 跳躍</span>
+          <span>•</span>
+          <span><strong>E / Z</strong> 互動 / 雕刻</span>
+        </div>
+      </div>
+
+      <div id="touchPad" class="hidden shrink-0 bg-stone-900 border-t border-stone-700 px-4 py-2.5 flex items-center justify-between gap-3 z-20">
+        <div class="flex items-center gap-2.5">
+          <button id="ctrlLeft" class="game-btn w-14 h-12 rounded-2xl bg-stone-800 active:bg-amber-600 text-white font-black text-xl border border-stone-600">◀</button>
+          <button id="ctrlRight" class="game-btn w-14 h-12 rounded-2xl bg-stone-800 active:bg-amber-600 text-white font-black text-xl border border-stone-600">▶</button>
+        </div>
+        <div id="touchHeldLabel" class="text-xs text-amber-200 font-bold text-center truncate px-2">按 [E/Z] 互動</div>
+        <div class="flex items-center gap-2.5">
+          <button id="ctrlAction" class="game-btn px-4 h-12 rounded-2xl bg-amber-500 active:bg-amber-400 text-stone-950 font-black text-sm border border-amber-200">互動</button>
+          <button id="ctrlJump" class="game-btn px-5 h-12 rounded-2xl bg-indigo-600 active:bg-indigo-500 text-white font-black text-sm border border-indigo-300">跳躍</button>
+        </div>
+      </div>
+    </section>
+
+    <div id="toastBox" class="hidden fixed bottom-12 left-1/2 -translate-x-1/2 z-50 bg-stone-900/95 text-amber-50 border-2 border-amber-400 rounded-2xl px-5 py-3 shadow-2xl max-w-[90vw] text-center">
+      <div id="toastTitle" class="font-serif-tc font-black text-sm sm:text-base text-amber-300">提示</div>
+      <div id="toastBody" class="text-xs sm:text-sm text-stone-200 mt-0.5">內容</div>
+    </div>
+
+    <footer class="shrink-0 bg-stone-900 text-stone-400 border-t border-stone-800 px-4 sm:px-6 py-1.5 flex items-center justify-between text-xs z-30">
+      <div class="flex items-center gap-2">
+        <span class="font-serif-tc font-bold text-amber-200/90">香港 DSE 範文《勸學》</span>
+        <span class="hidden sm:inline text-stone-600">•</span>
+        <span id="footerWorldLabel" class="hidden sm:inline">World 1 – World 5 完整五關水墨互動版</span>
+      </div>
+      <button id="btnToggleTeacher" class="text-amber-300 hover:text-amber-200 font-bold px-2 py-0.5 rounded hover:bg-stone-800 transition">
+        🎓 教師示範模式 ▴
+      </button>
+    </footer>
+
+    <div id="teacherPanel" class="hidden shrink-0 bg-stone-950 text-amber-100 px-4 sm:px-6 py-3 border-t-2 border-amber-500/60 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm z-30">
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="font-black text-amber-400">快速傳送：</span>
+        <div id="teacherZoneButtons" class="flex items-center gap-1.5 flex-wrap"></div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btnUnlockAll" class="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-black">✨ 一鍵開晒 20 靈物圖鑑</button>
+        <button id="btnResetProgress" class="px-3.5 py-1.5 rounded-xl bg-red-800 hover:bg-red-700 text-white font-bold">重置進度</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 彈窗一：20 靈物比喻圖鑑 -->
+  <div id="compendiumModal" class="hidden fixed inset-0 z-50 bg-stone-950/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
+    <div class="paper-bg w-full max-w-5xl h-[88vh] rounded-3xl border-4 border-amber-500 shadow-2xl flex flex-col overflow-hidden">
+      <div class="shrink-0 bg-stone-900 text-amber-50 px-5 py-3.5 flex items-center justify-between gap-3 border-b-2 border-amber-500/50">
+        <div class="flex items-center gap-3">
+          <span class="text-2xl">📕</span>
+          <div>
+            <h2 class="font-serif-tc text-lg sm:text-2xl font-black text-amber-100">《勸學》二十靈物比喻圖鑑</h2>
+            <p class="text-xs text-stone-300">收服關卡靈物，解鎖手繪水墨插畫、喻體本體與 DSE 考點精析（可用 ← → 鍵翻頁）</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <span id="modalProgressPill" class="bg-amber-400 text-stone-950 font-black text-xs sm:text-sm px-3 py-1 rounded-full">已收服 0 / 20</span>
+          <button id="btnCloseCompendium" class="game-btn bg-stone-800 hover:bg-red-700 text-white font-black w-9 h-9 rounded-xl">✕</button>
+        </div>
+      </div>
+
+      <div class="shrink-0 bg-stone-800 text-amber-100 px-4 py-2.5 flex flex-wrap items-center gap-2 text-xs border-b border-stone-700">
+        <span class="font-bold text-stone-400">篇章：</span>
+        <button data-wf="all" class="wf-btn px-3 py-1 rounded-xl font-bold bg-amber-500 text-stone-950 shadow">全部 (20)</button>
+        <button data-wf="1" class="wf-btn px-3 py-1 rounded-xl font-bold bg-white/10 text-amber-100 hover:bg-white/20">W1 質變 (1-5)</button>
+        <button data-wf="2" class="wf-btn px-3 py-1 rounded-xl font-bold bg-white/10 text-amber-100 hover:bg-white/20">W2 借物 (6-11)</button>
+        <button data-wf="3" class="wf-btn px-3 py-1 rounded-xl font-bold bg-white/10 text-amber-100 hover:bg-white/20">W3 積累 (12-15)</button>
+        <button data-wf="4" class="wf-btn px-3 py-1 rounded-xl font-bold bg-white/10 text-amber-100 hover:bg-white/20">W4 恆心 (16-18)</button>
+        <button data-wf="5" class="wf-btn px-3 py-1 rounded-xl font-bold bg-white/10 text-amber-100 hover:bg-white/20">W5 專一 (19-20)</button>
+      </div>
+
+      <div class="flex-1 grid grid-cols-1 md:grid-cols-12 overflow-hidden">
+        <div id="dexListGrid" class="md:col-span-5 overflow-y-auto custom-scroll p-3 sm:p-4 grid grid-cols-2 gap-2.5 border-b md:border-b-0 md:border-r border-stone-300"></div>
+        <div id="dexDetailPanel" class="md:col-span-7 overflow-y-auto custom-scroll p-4 sm:p-6"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 彈窗二：World 1–5 動態通關類比點題結算 -->
+  <div id="worldClearModal" class="hidden fixed inset-0 z-50 bg-stone-950/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="paper-bg w-full max-w-2xl max-h-[90vh] overflow-y-auto custom-scroll rounded-3xl border-4 border-amber-500 shadow-2xl p-6 sm:p-8 space-y-5">
+      <div class="text-center space-y-2">
+        <div id="clearWorldBadge" class="inline-flex items-center gap-2 bg-amber-100 text-amber-900 border-2 border-amber-400 px-4 py-1 rounded-full text-sm font-black">
+          <span>🏆</span><span>完美通關！</span>
+        </div>
+        <h2 id="clearWorldTitle" class="font-serif-tc text-3xl sm:text-4xl font-black text-stone-900">知明而行無過矣！</h2>
+        <p id="clearWorldIntro" class="text-sm sm:text-base text-stone-600"></p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4">
+        <div class="bg-white/90 rounded-2xl p-4 border-2 border-stone-300 text-center shadow-sm">
+          <div id="clearMetaphorLabel" class="text-xs sm:text-sm text-stone-500 font-bold">收服靈物</div>
+          <div id="clearMetaphorStat" class="font-serif-tc text-3xl font-black text-indigo-900 mt-1">5 / 5</div>
+        </div>
+        <div class="bg-white/90 rounded-2xl p-4 border-2 border-stone-300 text-center shadow-sm">
+          <div class="text-xs sm:text-sm text-stone-500 font-bold">隱藏金竹簡收集</div>
+          <div id="clearSlipStat" class="font-serif-tc text-3xl font-black text-amber-600 mt-1">0 / 3 🎋</div>
+        </div>
+      </div>
+
+      <div id="clearSummaryBox" class="bg-stone-900 text-amber-50 rounded-2xl p-5 space-y-3 border-2 border-amber-500/50"></div>
+
+      <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
+        <button id="btnClearNextWorld" class="hidden game-btn bg-gradient-to-b from-teal-500 to-teal-700 hover:from-teal-400 hover:to-teal-600 text-white font-black px-6 py-3 rounded-2xl text-sm sm:text-base border border-teal-200/60">
+          ▶ 進入下一關！
+        </button>
+        <button id="btnClearOpenCompendium" class="game-btn bg-red-700 hover:bg-red-600 text-white font-black px-5 py-3 rounded-2xl text-sm sm:text-base">
+          📕 欣賞收服嘅靈物圖鑑
+        </button>
+        <button id="btnReplayWorld1" class="game-btn bg-indigo-800 hover:bg-indigo-700 text-white font-black px-5 py-3 rounded-2xl text-sm sm:text-base">
+          🔄 再玩搵齊金竹簡
+        </button>
+        <button id="btnClearToMap" class="game-btn bg-stone-800 hover:bg-stone-700 text-amber-50 font-black px-5 py-3 rounded-2xl text-sm sm:text-base">
+          🗺️ 返回世界地圖
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 模組化引擎與五關卡載入順序 -->
+  <script src="data/metaphors.js"></script>
+  <script src="engine/audio.js"></script>
+  <script src="engine/physics.js"></script>
+  <script src="engine/renderer.js"></script>
+  <script src="levels/world1.js"></script>
+  <script src="levels/world2.js"></script>
+  <script src="levels/world3.js"></script>
+  <script src="levels/world4.js"></script>
+  <script src="levels/world5.js"></script>
+
+  <script>
+    const STORAGE_KEY = 'super_qunxue_deluxe_v2';
+    const progress = {
+      unlockedMetaphors: new Set(),
+      world1Cleared: false,
+      world2Cleared: false,
+      world3Cleared: false,
+      world4Cleared: false,
+      world5Cleared: false,
+      bestSlips: 0,
+      bestSlipsByWorld: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }
+    };
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const p = JSON.parse(raw);
+        if (Array.isArray(p.unlockedMetaphors)) progress.unlockedMetaphors = new Set(p.unlockedMetaphors);
+        progress.world1Cleared = !!p.world1Cleared;
+        progress.world2Cleared = !!p.world2Cleared;
+        progress.world3Cleared = !!p.world3Cleared;
+        progress.world4Cleared = !!p.world4Cleared;
+        progress.world5Cleared = !!p.world5Cleared;
+        progress.bestSlips = Number(p.bestSlips) || 0;
+        if (p.bestSlipsByWorld && typeof p.bestSlipsByWorld === 'object') {
+          for (let i = 1; i <= 5; i++) {
+            progress.bestSlipsByWorld[i] = Number(p.bestSlipsByWorld[i]) || 0;
+          }
+        }
+      } catch (e) {}
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          unlockedMetaphors: Array.from(progress.unlockedMetaphors),
+          world1Cleared: progress.world1Cleared,
+          world2Cleared: progress.world2Cleared,
+          world3Cleared: progress.world3Cleared,
+          world4Cleared: progress.world4Cleared,
+          world5Cleared: progress.world5Cleared,
+          bestSlips: progress.bestSlips,
+          bestSlipsByWorld: progress.bestSlipsByWorld
+        }));
+      } catch (e) {}
+    }
+
+    let currentScreen = 'map';
+    let worldFilter = 'all';
+    let selectedMetaphorId = 1;
+    let toastTimer = null;
+    let unlockBannerTimer = null;
+    let showTouchPad = false;
+    let clearNextWorldId = 2;
+
+    function isModalOpen() {
+      return ['compendiumModal', 'worldClearModal'].some(id => {
+        const el = document.getElementById(id);
+        return el && !el.classList.contains('hidden');
+      });
+    }
+
+    function navigateDex(dir) {
+      if (typeof METAPHORS === 'undefined') return;
+      const list = METAPHORS.filter(m => worldFilter === 'all' || String(m.world) === worldFilter);
+      if (!list.length) return;
+      const idx = list.findIndex(m => m.id === selectedMetaphorId);
+      const nextIdx = (idx + dir + list.length) % list.length;
+      selectedMetaphorId = list[nextIdx].id;
+      if (typeof sfx !== 'undefined' && typeof sfx.dexSelect === 'function') sfx.dexSelect();
+      renderPokedex();
+    }
+
+    function showToast(title, msg) {
+      const box = document.getElementById('toastBox');
+      document.getElementById('toastTitle').textContent = title;
+      document.getElementById('toastBody').textContent = msg;
+      box.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add('hidden'), 3600);
+    }
+
+    function unlockMetaphor(id) {
+      if (typeof METAPHORS === 'undefined') return;
+      const m = METAPHORS.find(item => item.id === id);
+      if (!m) return;
+      const isNew = !progress.unlockedMetaphors.has(id);
+      progress.unlockedMetaphors.add(id);
+      saveProgress();
+      updateCompendiumCounts();
+
+      if (isNew) {
+        if (typeof sfx !== 'undefined' && typeof sfx.unlock === 'function') sfx.unlock();
+        const banner = document.getElementById('unlockBanner');
+        document.getElementById('unlockBannerName').textContent = `#${m.id} ${m.dexName}（${m.shortTitle}）`;
+        document.getElementById('unlockBannerQuote').textContent = m.quote;
+        banner.classList.remove('hidden', 'banner-pop');
+        void banner.offsetWidth;
+        banner.classList.add('banner-pop');
+        if (unlockBannerTimer) clearTimeout(unlockBannerTimer);
+        unlockBannerTimer = setTimeout(() => banner.classList.add('hidden'), 3800);
+      }
+    }
+
+    function renderWorldMap() {
+      const grid = document.getElementById('worldGrid');
+      if (!grid || typeof WORLDS === 'undefined' || typeof METAPHORS === 'undefined') return;
+      grid.innerHTML = '';
+
+      WORLDS.forEach(w => {
+        const wMetaphors = METAPHORS.filter(m => m.world === w.id);
+        const unlockedCount = wMetaphors.filter(m => progress.unlockedMetaphors.has(m.id)).length;
+        const isCleared = Boolean(progress[`world${w.id}Cleared`]);
+        const bestSlip = progress.bestSlipsByWorld[w.id] || 0;
+
+        // 覆蓋 World 4 / World 5 顯示標題為最新雙關設定
+        const displayName = w.id === 4 ? '恆心試煉' : (w.id === 5 ? '專一迷宮' : w.name);
+        const displaySub = w.id === 4 ? '第三段中・學習態度：堅持' : (w.id === 5 ? '第三段下・學習態度：專一（Boss 關）' : w.subtitle);
+
+        const card = document.createElement('div');
+        card.className = `rounded-3xl p-5 text-white bg-gradient-to-br ${w.color} border-2 border-amber-400/70 cursor-pointer hover:scale-[1.015] shadow-xl transition flex flex-col justify-between gap-4`;
+
+        card.innerHTML = `
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="bg-black/35 border border-white/20 text-amber-200 text-xs font-black px-2.5 py-0.5 rounded-full">WORLD ${w.id}</span>
+              <span class="${isCleared ? 'bg-emerald-400 text-stone-950' : 'bg-amber-400 text-stone-950'} text-xs font-black px-2.5 py-0.5 rounded-full">
+                ${isCleared ? '🏆 已通關' : '現正開放'}
+              </span>
+            </div>
+            <h3 class="font-serif-tc text-2xl font-black tracking-wide">${displayName}</h3>
+            <div class="text-xs font-bold text-amber-200/90">${displaySub}</div>
+            <p class="text-xs sm:text-sm text-white/85 leading-relaxed">${w.desc}</p>
+          </div>
+
+          <div class="space-y-2.5 pt-2 border-t border-white/15">
+            <div class="flex items-center justify-between text-xs font-bold">
+              <span>靈物收服：${unlockedCount} / ${wMetaphors.length}</span>
+              <span>🎋 最佳竹簡：${bestSlip} / 3</span>
+            </div>
+            <div class="w-full h-2 bg-black/40 rounded-full overflow-hidden">
+              <div class="h-full bg-amber-400 rounded-full transition-all" style="width: ${(unlockedCount / Math.max(1, wMetaphors.length)) * 100}%"></div>
+            </div>
+            <div class="pt-1 flex justify-end">
+              <span class="inline-flex items-center gap-1.5 bg-white/15 hover:bg-white/25 px-3.5 py-1.5 rounded-xl text-xs font-black">
+                ▶ 進入關卡
+              </span>
+            </div>
+          </div>
+        `;
+
+        card.addEventListener('click', () => {
+          if (typeof sfx !== 'undefined' && typeof sfx.init === 'function') sfx.init();
+          startWorld(w.id);
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    function renderTeacherZoneButtons(worldId = 1) {
+      const box = document.getElementById('teacherZoneButtons');
+      if (!box) return;
+      const presetsByWorld = {
+        1: [
+          { z: 1, label: 'Z1 染缸' },
+          { z: 2, label: 'Z2 寒風冰橋' },
+          { z: 3, label: 'Z3 火坑烈日' },
+          { z: 4, label: 'Z4 墨斗直橋' },
+          { z: 5, label: 'Z5 磨刀參省' }
+        ],
+        2: [
+          { z: 1, label: 'Z1 須臾竹卷' },
+          { z: 2, label: 'Z2 登高博見' },
+          { z: 3, label: 'Z3 順風而呼' },
+          { z: 4, label: 'Z4 千里輿馬' },
+          { z: 5, label: 'Z5 橫江輕舟' }
+        ],
+        3: [
+          { z: 1, label: 'Z1 積土成山' },
+          { z: 2, label: 'Z2 積水成淵' },
+          { z: 3, label: 'Z3 跬步千里' },
+          { z: 4, label: 'Z4 小流江海' }
+        ],
+        4: [
+          { z: 1, label: 'Z1 騏驥一躍' },
+          { z: 2, label: 'Z2 駑馬十駕' },
+          { z: 3, label: 'Z3 朽木不折' },
+          { z: 4, label: 'Z4 金石可鏤' }
+        ],
+        5: [
+          { z: 1, label: 'Z1 上食埃土' },
+          { z: 2, label: 'Z2 專一窄道' },
+          { z: 3, label: 'Z3 下飲黃泉' }
+        ]
+      };
+      const presets = presetsByWorld[worldId] || presetsByWorld[1];
+      box.innerHTML = presets
+        .map(item => `<button data-zone="${item.z}" class="teacher-jump px-3 py-1.5 rounded-xl bg-stone-800 hover:bg-amber-700 font-bold border border-stone-700">${item.label}</button>`)
+        .join('');
+      box.querySelectorAll('.teacher-jump').forEach(btn => {
+        btn.addEventListener('click', () => teacherTeleportZone(Number(btn.dataset.zone)));
+      });
+    }
+
+    function startWorld(worldId = 1) {
+      currentScreen = 'game';
+      if (worldId === 5 && typeof createWorld5State === 'function') game = createWorld5State();
+      else if (worldId === 4 && typeof createWorld4State === 'function') game = createWorld4State();
+      else if (worldId === 3 && typeof createWorld3State === 'function') game = createWorld3State();
+      else if (worldId === 2 && typeof createWorld2State === 'function') game = createWorld2State();
+      else game = createWorld1State();
+
+      document.getElementById('worldMapView').classList.add('hidden');
+      document.getElementById('gameView').classList.remove('hidden');
+      document.getElementById('btnBackMap').classList.remove('hidden');
+      document.getElementById('inGameHud').classList.remove('hidden');
+      document.getElementById('btnResetZone').classList.remove('hidden');
+      document.getElementById('btnToggleTouchPad').classList.remove('hidden');
+
+      const titles = {
+        1: 'World 1：質變工坊（第一段・學習的意義）',
+        2: 'World 2：借物奇境（第二段・學習的作用）',
+        3: 'World 3：積累山海（第三段上・積累）',
+        4: 'World 4：恆心試煉（第三段中・學習態度：堅持）',
+        5: 'World 5：專一迷宮（第三段下・Boss 關：用心專一）'
+      };
+      document.getElementById('headerSubtitle').textContent = titles[worldId] || titles[1];
+      document.getElementById('footerWorldLabel').textContent = titles[worldId] || titles[1];
+
+      const isTouch = window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 768;
+      showTouchPad = isTouch;
+      applyTouchPadVisibility();
+      renderTeacherZoneButtons(worldId);
+      if (typeof resizeCanvas === 'function') resizeCanvas();
+      updateHudDisplay();
+    }
+
+    function returnToMap() {
+      currentScreen = 'map';
+      document.getElementById('gameView').classList.add('hidden');
+      document.getElementById('worldMapView').classList.remove('hidden');
+      document.getElementById('btnBackMap').classList.add('hidden');
+      document.getElementById('inGameHud').classList.add('hidden');
+      document.getElementById('btnResetZone').classList.add('hidden');
+      document.getElementById('btnToggleTouchPad').classList.add('hidden');
+      document.getElementById('headerSubtitle').textContent = 'DSE《勸學》全五關精裝水墨解謎・20 靈物比喻圖鑑';
+      renderTeacherZoneButtons(1);
+      renderWorldMap();
+    }
+
+    function applyTouchPadVisibility() {
+      const pad = document.getElementById('touchPad');
+      if (!pad) return;
+      if (showTouchPad) pad.classList.remove('hidden');
+      else pad.classList.add('hidden');
+      if (typeof resizeCanvas === 'function') setTimeout(resizeCanvas, 20);
+    }
+
+    function setActionBtnLabel(label) {
+      const btn = document.getElementById('ctrlAction');
+      if (btn) btn.textContent = label || '互動';
+    }
+
+    function updateHudDisplay() {
+      if (!game) return;
+      const p = game.player;
+      const zones = game.zones || [];
+      const zInfo = zones.find(z => z.id === game.currentZone) || zones[0] || { name: 'Zone 1', goal: '' };
+      const labels = game.itemLabels || {};
+
+      document.getElementById('zoneBadge').textContent = zInfo.name;
+      document.getElementById('objectiveBanner').textContent = zInfo.goal;
+      document.getElementById('slipCountText').textContent = `${game.slips.filter(s => s.collected).length} / 3`;
+
+      const tray = document.getElementById('abilityTray');
+      tray.innerHTML = '';
+      if (p.hasIndigoCape) tray.innerHTML += `<span class="bg-indigo-700 border border-indigo-400 text-white text-xs font-bold px-2.5 py-1 rounded-xl">🧣 二段跳</span>`;
+      if (p.hasWheelForm) tray.innerHTML += `<span class="bg-orange-700 border border-orange-400 text-white text-xs font-bold px-2.5 py-1 rounded-xl">🛞 車輪衝刺</span>`;
+      if (p.onChariot) tray.innerHTML += `<span class="bg-amber-700 border border-amber-400 text-white text-xs font-bold px-2.5 py-1 rounded-xl">🐎 千里輿馬</span>`;
+      if (p.inBoat) tray.innerHTML += `<span class="bg-blue-700 border border-blue-400 text-white text-xs font-bold px-2.5 py-1 rounded-xl">⛵ 橫江輕舟</span>`;
+      if (p.ridingDragon) tray.innerHTML += `<span class="bg-teal-700 border border-teal-400 text-white text-xs font-bold px-2.5 py-1 rounded-xl">🐉 金鱗蛟龍</span>`;
+      if (p.inRaft) tray.innerHTML += `<span class="bg-sky-700 border border-sky-400 text-white text-xs font-bold px-2.5 py-1 rounded-xl">🛶 匯流寶筏</span>`;
+      if (p.ridingNugHorse) tray.innerHTML += `<span class="bg-amber-700 border border-amber-400 text-white text-xs font-bold px-2.5 py-1 rounded-xl">🐴 駑馬十駕</span>`;
+      if (p.isCrabForm) tray.innerHTML += `<span class="bg-red-700 border border-red-400 text-white text-xs font-bold px-2.5 py-1 rounded-xl">🦀 浮躁蟹態</span>`;
+      else if (game.worldId === 5) tray.innerHTML += `<span class="bg-emerald-700 border border-emerald-400 text-white text-xs font-bold px-2.5 py-1 rounded-xl">🪱 用心一・靈蚓</span>`;
+
+      let heldText = '雙手空空';
+      if (p.isCrabForm) heldText = '🦀 橫行失控中！快搵蛇蟺之穴！';
+      else if (p.ridingNugHorse) heldText = '🐴 穩步前進中（按住 → 經過十駕）';
+      else if (p.heldItem) heldText = `狀態：${labels[p.heldItem] || p.heldItem}`;
+      else if (p.hasWheelForm) heldText = '🛞 按 [E/Z] 車輪衝刺';
+      else if (p.onChariot) heldText = '🐎 乘輿馬疾馳中（按 [E/Z] 衝刺）';
+      else if (p.inBoat) heldText = '⛵ 撐輕舟渡江中（按 → 划槳）';
+      else if (p.ridingDragon) heldText = '🐉 乘金鱗蛟龍騰飛中（按 → 飛渡）';
+      else if (p.inRaft) heldText = '🛶 乘匯流寶筏渡海中（按 → 划槳）';
+
+      document.getElementById('heldItemPill').textContent = heldText;
+      document.getElementById('touchHeldLabel').textContent = heldText;
+    }
+
+    function updateCompendiumCounts() {
+      const n = progress.unlockedMetaphors.size;
+      document.getElementById('compendiumBadge').textContent = `${n}/20`;
+      document.getElementById('modalProgressPill').textContent = `已收服 ${n} / 20`;
+      renderWorldMap();
+    }
+
+    function openWorldClearModal(worldId) {
+      const wid = worldId || (game ? game.worldId : 1);
+      const wList = (typeof METAPHORS !== 'undefined') ? METAPHORS.filter(m => m.world === wid) : [];
+      const gotCount = wList.filter(m => progress.unlockedMetaphors.has(m.id)).length;
+      const slipCount = game ? game.slips.filter(s => s.collected).length : 0;
+
+      document.getElementById('clearMetaphorLabel').textContent = `World ${wid} 收服靈物`;
+      document.getElementById('clearMetaphorStat').textContent = `${gotCount} / ${wList.length || 2}`;
+      document.getElementById('clearSlipStat').textContent = `${slipCount} / 3 🎋`;
+
+      const nextBtn = document.getElementById('btnClearNextWorld');
+      if (wid === 5) {
+        document.getElementById('clearWorldBadge').innerHTML = '<span>🏆</span><span>WORLD 5 專一迷宮・全篇大圓滿通關！</span>';
+        document.getElementById('clearWorldTitle').textContent = '蚓無爪牙之利，下飲黃泉，用心一也！';
+        document.getElementById('clearWorldIntro').textContent = '恭喜你通關全部五大水墨試煉，融會貫通《勸學》全篇論證精髓：';
+        document.getElementById('clearSummaryBox').innerHTML = `
+          <div class="text-emerald-300 text-xs font-black tracking-widest uppercase">💡 DSE 第三段結尾正反動物對比總結</div>
+          <p class="font-serif-tc text-lg sm:text-xl font-bold leading-relaxed">
+            「蚓無爪牙之利，筋骨之強，上食埃土，下飲黃泉，用心一也。蟹六跪而二螯，非蛇蟺之穴無可寄託者，用心躁也。」
+          </p>
+          <ul class="text-sm text-stone-300 space-y-2 list-disc pl-5">
+            <li><strong class="text-emerald-200">蚯蚓（條件劣但專一）</strong>：無爪牙筋骨卻能穿土飲泉 → 證明學習只要專心致志，必有所成。</li>
+            <li><strong class="text-rose-200">螃蟹（條件優但浮躁）</strong>：有六跪二螯卻無穴可居 → 反襯浮躁不專終致一無所成！</li>
+          </ul>`;
+        nextBtn.classList.add('hidden');
+      } else if (wid === 4) {
+        clearNextWorldId = 5;
+        document.getElementById('clearWorldBadge').innerHTML = '<span>🏆</span><span>WORLD 4 恆心試煉・完美通關！</span>';
+        document.getElementById('clearWorldTitle').textContent = '駑馬十駕，功在不舍；鍥而不舍，金石可鏤！';
+        document.getElementById('clearWorldIntro').textContent = '你親身體驗「騏驥偷懶 vs 駑馬堅持」與「停手朽木不折 vs 堅持金石可鏤」：';
+        document.getElementById('clearSummaryBox').innerHTML = `
+          <div class="text-orange-300 text-xs font-black tracking-widest uppercase">💡 DSE 第三段中部兩組正反對比總結</div>
+          <p class="font-serif-tc text-lg sm:text-xl font-bold leading-relaxed">
+            「騏驥一躍，不能十步；駑馬十駕，功在不舍。鍥而舍之，朽木不折；鍥而不舍，金石可鏤。」
+          </p>
+          <ul class="text-sm text-stone-300 space-y-2 list-disc pl-5">
+            <li><strong class="text-orange-200">天資 vs 堅持</strong>：良馬一躍而止不如劣馬十日不息 → 說明後天努力勝過先天資質。</li>
+            <li><strong class="text-orange-200">半途而廢 vs 持之以恆</strong>：停手連朽木都刻不斷，堅持連金石都能雕刻 → 凸顯「不舍」的決定性力量。</li>
+          </ul>`;
+        nextBtn.textContent = '▶ 進入壓軸 Boss 關：World 5 專一迷宮！';
+        nextBtn.classList.remove('hidden');
+      } else if (wid === 3) {
+        clearNextWorldId = 4;
+        document.getElementById('clearWorldBadge').innerHTML = '<span>🏆</span><span>WORLD 3 積累山海・完美通關！</span>';
+        document.getElementById('clearWorldTitle').textContent = '積善成德，而神明自得，聖心備焉！';
+        document.getElementById('clearWorldIntro').textContent = '你親手體驗由一簣黃土、三桶清泉、千里跬步到四澗江海的積累力量：';
+        document.getElementById('clearSummaryBox').innerHTML = `
+          <div class="text-amber-300 text-xs font-black tracking-widest uppercase">💡 DSE 第三段前半核心結構總結</div>
+          <p class="font-serif-tc text-lg sm:text-xl font-bold leading-relaxed">
+            「積土成山，風雨興焉；積水成淵，蛟龍生焉；積善成德，而神明自得，聖心備焉。」
+          </p>`;
+        nextBtn.textContent = '▶ 進入 World 4：恆心試煉！';
+        nextBtn.classList.remove('hidden');
+      } else if (wid === 2) {
+        clearNextWorldId = 3;
+        document.getElementById('clearWorldBadge').innerHTML = '<span>🏆</span><span>WORLD 2 借物奇境・完美通關！</span>';
+        document.getElementById('clearWorldTitle').textContent = '君子生非異也，善假於物也！';
+        document.getElementById('clearWorldIntro').textContent = '你憑善於借助外物跨越重重天險，重溫荀子第二段核心論證結構：';
+        document.getElementById('clearSummaryBox').innerHTML = `
+          <div class="text-teal-300 text-xs font-black tracking-widest uppercase">💡 DSE 第二段核心結構總結</div>
+          <p class="font-serif-tc text-lg sm:text-xl font-bold leading-relaxed">
+            「假輿馬者，非利足也，而致千里；假舟楫者，非能水也，而絕江河。君子生非異也，善假於物也。」
+          </p>`;
+        nextBtn.textContent = '▶ 進入 World 3：積累山海！';
+        nextBtn.classList.remove('hidden');
+      } else {
+        clearNextWorldId = 2;
+        document.getElementById('clearWorldBadge').innerHTML = '<span>🏆</span><span>WORLD 1 質變工坊・完美通關！</span>';
+        document.getElementById('clearWorldTitle').textContent = '知明而行無過矣！';
+        document.getElementById('clearWorldIntro').textContent = '你已親手經歷五重物理質變，睇下荀子點樣用「類比論證」昇華至君子修身：';
+        document.getElementById('clearSummaryBox').innerHTML = `
+          <div class="text-amber-400 text-xs font-black tracking-widest uppercase">💡 DSE 第一段核心結構總結</div>
+          <p class="font-serif-tc text-lg sm:text-xl font-bold leading-relaxed">
+            「故木受繩則直，金就礪則利，君子博學而日參省乎己，則知明而行無過矣。」
+          </p>`;
+        nextBtn.textContent = '▶ 進入 World 2：借物奇境！';
+        nextBtn.classList.remove('hidden');
+      }
+
+      document.getElementById('worldClearModal').classList.remove('hidden');
+    }
+
+    function resetCurrentZone() {
+      if (!game) return;
+      const zones = game.zones || [];
+      const zInfo = zones.find(z => z.id === game.currentZone) || zones[0];
+      if (!zInfo) return;
+      const p = game.player;
+      p.x = zInfo.spawnX;
+      p.y = GROUND_Y - p.h - 4;
+      p.vx = 0;
+      p.vy = 0;
+      if (typeof game.onTeacherTeleport === 'function') game.onTeacherTeleport(game.currentZone);
+      updateHudDisplay();
+    }
+
+    function teacherTeleportZone(zoneNum) {
+      if (currentScreen !== 'game' || !game) startWorld(1);
+      if (!game) return;
+      const zones = game.zones || [];
+      const zInfo = zones.find(z => z.id === zoneNum);
+      if (!zInfo) return;
+      const p = game.player;
+      p.x = zInfo.spawnX;
+      p.y = GROUND_Y - p.h - 4;
+      p.vx = 0;
+      p.vy = 0;
+      if (typeof game.onTeacherTeleport === 'function') game.onTeacherTeleport(zoneNum);
+      game.currentZone = zoneNum;
+      if (typeof viewWidth !== 'undefined') game.cameraX = Math.max(0, p.x - viewWidth * 0.35);
+      updateHudDisplay();
+    }
+
+    function openDex(focusId) {
+      if (focusId) selectedMetaphorId = focusId;
+      document.getElementById('compendiumModal').classList.remove('hidden');
+      renderPokedex();
+    }
+
+    function closeDex() {
+      document.getElementById('compendiumModal').classList.add('hidden');
+    }
+
+    function renderPokedex() {
+      if (typeof METAPHORS === 'undefined') return;
+      const list = METAPHORS.filter(m => worldFilter === 'all' || String(m.world) === worldFilter);
+      const grid = document.getElementById('dexListGrid');
+      grid.innerHTML = '';
+
+      list.forEach(m => {
+        const unlocked = progress.unlockedMetaphors.has(m.id);
+        const active = m.id === selectedMetaphorId;
+        const btn = document.createElement('button');
+        btn.className = `text-left p-3 rounded-2xl border-2 transition flex flex-col justify-between gap-1.5 ${
+          active
+            ? 'bg-amber-100 border-amber-600 shadow-md'
+            : unlocked
+              ? 'bg-white/90 border-stone-300 hover:border-amber-400'
+              : 'bg-stone-200/75 border-stone-300 opacity-80 hover:opacity-100'
+        }`;
+        btn.innerHTML = `
+          <div class="flex items-center justify-between w-full text-[11px] font-black">
+            <span class="text-stone-500">#${String(m.id).padStart(2, '0')} • W${m.world}</span>
+            <span class="${unlocked ? 'text-emerald-700' : 'text-stone-400'}">${unlocked ? '● 已收服' : '○ 未解鎖'}</span>
+          </div>
+          <div class="font-serif-tc font-black text-sm sm:text-base text-stone-900 truncate">
+            ${unlocked ? m.dexName : '？？？'}
+          </div>
+          <div class="text-xs text-stone-600 truncate">${m.shortTitle}</div>
+        `;
+        btn.addEventListener('click', () => {
+          selectedMetaphorId = m.id;
+          if (typeof sfx !== 'undefined' && typeof sfx.dexSelect === 'function') sfx.dexSelect();
+          renderPokedex();
+        });
+        grid.appendChild(btn);
+      });
+
+      const currentM = METAPHORS.find(m => m.id === selectedMetaphorId) || list[0] || METAPHORS[0];
+      if (currentM) renderDexDetail(currentM);
+    }
+
+    function renderDexDetail(m) {
+      const panel = document.getElementById('dexDetailPanel');
+      const unlocked = progress.unlockedMetaphors.has(m.id);
+      const stObj = m.stats || { exam: 90, power: 88, vivid: 90 };
+      const statBars = [
+        { label: '考點熱度', val: stObj.exam || 90 },
+        { label: '修身威力', val: stObj.power || 88 },
+        { label: '畫面生動', val: stObj.vivid || 90 }
+      ];
+      const svgArt = (typeof getMetaphorSVG === 'function') ? getMetaphorSVG(m.id) : '';
+
+      panel.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="bg-stone-900 text-amber-300 text-xs font-black px-2.5 py-0.5 rounded-full">No.${String(m.id).padStart(2, '0')}</span>
+                <span class="bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold px-2.5 py-0.5 rounded-full">World ${m.world} • ${m.element || ''}</span>
+              </div>
+              <h3 class="font-serif-tc text-2xl sm:text-3xl font-black text-stone-900 mt-1.5">
+                ${unlocked ? m.dexName : '神秘未解鎖靈物'}
+              </h3>
+              <p class="text-xs sm:text-sm font-bold text-amber-800">${m.shortTitle}</p>
+            </div>
+          </div>
+
+          <div class="w-full h-40 rounded-2xl border-2 ${unlocked ? 'bg-amber-50/90 border-amber-400' : 'bg-stone-300/80 border-stone-400'} overflow-hidden flex items-center justify-center p-2 shadow-inner">
+            <div class="w-48 h-36 ${unlocked ? '' : 'brightness-0 opacity-25'} transition">${svgArt}</div>
+          </div>
+
+          <div class="bg-stone-900 text-amber-50 rounded-2xl p-4 border-2 border-amber-500/40 space-y-1.5">
+            <div class="text-[11px] font-black text-amber-400 tracking-wider">《勸學》原文</div>
+            <p class="font-serif-tc text-lg sm:text-xl font-bold leading-relaxed">${m.quote}</p>
+          </div>
+
+          <div class="bg-white/90 rounded-2xl p-4 border border-stone-300 space-y-2.5">
+            <div class="text-xs font-black text-stone-500 uppercase tracking-wider">DSE 喻體・本體與考點精析</div>
+            ${unlocked ? `
+              <div class="text-sm text-stone-800 space-y-1.5 leading-relaxed">
+                <p><strong class="text-indigo-900">【喻體】</strong>${m.vehicle || ''}</p>
+                <p><strong class="text-teal-900">【本體】</strong>${m.tenor || ''}</p>
+                <p class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-stone-800"><strong class="text-amber-800">🎓 DSE 必考貼士：</strong>${m.examTip || ''}</p>
+              </div>
+              <div class="pt-1 flex flex-wrap gap-1.5">
+                ${(m.tags || []).map(tag => `<span class="bg-indigo-100 text-indigo-900 text-xs font-bold px-2.5 py-1 rounded-lg">${tag}</span>`).join('')}
+              </div>
+            ` : `
+              <p class="text-sm text-stone-600 leading-relaxed">尚未收服此靈物！前往對應世界探索並觸發機關，即可解鎖完整水墨插畫與 DSE 考點精析。</p>
+            `}
+          </div>
+
+          <div class="bg-white/90 rounded-2xl p-4 border border-stone-300 space-y-2">
+            <div class="text-xs font-black text-stone-500">靈物屬性數值</div>
+            ${statBars.map(st => `
+              <div class="flex items-center gap-3 text-xs">
+                <span class="w-16 font-bold text-stone-700">${st.label}</span>
+                <div class="flex-1 h-2.5 bg-stone-200 rounded-full overflow-hidden">
+                  <div class="h-full bg-gradient-to-r from-amber-500 to-red-600 rounded-full" style="width: ${unlocked ? st.val : 15}%"></div>
+                </div>
+                <span class="w-8 text-right font-mono font-bold text-stone-700">${unlocked ? st.val : '??'}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function bindUiEvents() {
+      document.getElementById('btnBackMap').addEventListener('click', returnToMap);
+      document.getElementById('btnOpenCompendium').addEventListener('click', () => openDex());
+      document.getElementById('btnCloseCompendium').addEventListener('click', closeDex);
+      document.getElementById('btnResetZone').addEventListener('click', resetCurrentZone);
+
+      document.getElementById('btnToggleTouchPad').addEventListener('click', () => {
+        showTouchPad = !showTouchPad;
+        applyTouchPadVisibility();
+      });
+
+      document.querySelectorAll('.wf-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          worldFilter = btn.dataset.wf;
+          document.querySelectorAll('.wf-btn').forEach(b => {
+            b.className = 'wf-btn px-3 py-1 rounded-xl font-bold bg-white/10 text-amber-100 hover:bg-white/20';
+          });
+          btn.className = 'wf-btn px-3 py-1 rounded-xl font-bold bg-amber-500 text-stone-950 shadow';
+          renderPokedex();
+        });
+      });
+
+      document.getElementById('btnClearNextWorld').addEventListener('click', () => {
+        document.getElementById('worldClearModal').classList.add('hidden');
+        startWorld(clearNextWorldId);
+      });
+      document.getElementById('btnClearOpenCompendium').addEventListener('click', () => {
+        document.getElementById('worldClearModal').classList.add('hidden');
+        openDex();
+      });
+      document.getElementById('btnReplayWorld1').addEventListener('click', () => {
+        document.getElementById('worldClearModal').classList.add('hidden');
+        startWorld(game ? game.worldId : 1);
+      });
+      document.getElementById('btnClearToMap').addEventListener('click', () => {
+        document.getElementById('worldClearModal').classList.add('hidden');
+        returnToMap();
+      });
+
+      document.getElementById('btnToggleTeacher').addEventListener('click', () => {
+        document.getElementById('teacherPanel').classList.toggle('hidden');
+        if (currentScreen === 'game' && typeof resizeCanvas === 'function') setTimeout(resizeCanvas, 20);
+      });
+      renderTeacherZoneButtons(1);
+
+      document.getElementById('btnUnlockAll').addEventListener('click', () => {
+        if (typeof METAPHORS !== 'undefined') METAPHORS.forEach(m => progress.unlockedMetaphors.add(m.id));
+        saveProgress();
+        updateCompendiumCounts();
+        renderPokedex();
+        showToast('✨ 教師模式：已解鎖全部 20 個靈物！', '可隨時打開靈物圖鑑進行課堂講解');
+      });
+
+      document.getElementById('btnResetProgress').addEventListener('click', () => {
+        progress.unlockedMetaphors.clear();
+        for (let i = 1; i <= 5; i++) {
+          progress[`world${i}Cleared`] = false;
+          progress.bestSlipsByWorld[i] = 0;
+        }
+        progress.bestSlips = 0;
+        saveProgress();
+        updateCompendiumCounts();
+        renderPokedex();
+        showToast('已重置全部進度', '所有靈物圖鑑已恢復成神秘剪影狀態');
+      });
+    }
+
+    let lastFrameTime = performance.now();
+    function mainLoop(now) {
+      const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+      lastFrameTime = now;
+
+      if (currentScreen === 'game' && typeof game !== 'undefined' && game) {
+        if (typeof updateSimulation === 'function') updateSimulation(dt);
+        if (typeof renderGame === 'function') renderGame();
+      }
+      requestAnimationFrame(mainLoop);
+    }
+
+    function bootApp() {
+      loadProgress();
+      bindUiEvents();
+      if (typeof bindInputEvents === 'function') bindInputEvents();
+      updateCompendiumCounts();
+      renderWorldMap();
+      window.addEventListener('resize', () => {
+        if (currentScreen === 'game' && typeof resizeCanvas === 'function') resizeCanvas();
+      });
+      requestAnimationFrame(mainLoop);
+    }
+
+    if (document.readyState === 'complete' || document.readyState === 'interactive') bootApp();
+    else window.addEventListener('DOMContentLoaded', bootApp);
+  </script>
+</body>
+</html>
